@@ -242,6 +242,31 @@ test("SLUG-DUPLICATE spans knowledge/ and archive/; the graduation pair is legal
   assert.deepEqual(matching(g.check(), "SLUG-DUPLICATE"), [], "one slug in knowledge/ AND archive/ is the shipped state");
 });
 
+// An archived record is read-only (ARCHIVE-EDITED), so a link that dangles *after*
+// it was archived has no legal fix — checking it forever leaves the gate red for good.
+test("LINK-DANGLING checks an archived record when it enters archive/, never after", (t) => {
+  const f = fixture(t);
+  const record = "docs/archive/shipped/spec.md";
+  f.put(record, [
+    "---", "slug: shipped", "type: bug", "status: shipped", "---",
+    "Touched [the partial](../../../app/views/_gone.html.erb)",
+    "and built on [another spec](../../specs/graduated-since/spec.md).",
+  ].join("\n"));
+  const dangling = (changed: string[]) => matching(f.check(changed), "LINK-DANGLING").map((x) => `${x.file}:${x.line}`);
+
+  assert.deepEqual(dangling([record]), [`${record}:6`, `${record}:7`], "the PR that archives it must land it with links that resolve");
+  assert.deepEqual(dangling([]), [], "once archived, code that moved is not a defect in the record");
+  assert.deepEqual(dangling(["docs/specs/widget/spec.md"]), [], "an unrelated docs PR does not inherit it");
+
+  // the generated archive/README.md is not an archived record: it stays editable, so it stays checked
+  f.put("docs/archive/README.md", "[gone](missing/spec.md)\n");
+  assert.deepEqual(dangling([]), ["docs/archive/README.md:1"]);
+
+  // live docs keep resolving every link, code links included
+  f.put("docs/knowledge/widget/overview.md", "[the partial](../../../app/views/_gone.html.erb)\n");
+  assert.ok(dangling([]).includes("docs/knowledge/widget/overview.md:1"));
+});
+
 test("STATUS-SCHEMA matches headings exactly, and is not checked with the switch off", (t) => {
   const f = fixture(t);
   const required = ["State", "Done", "In progress", "Last green checkpoint", "Dead ends", "Corrections"];

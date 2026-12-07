@@ -1,7 +1,7 @@
 # Specline — Canon v3.1
 
 **Status:** CURRENT — supersedes Canon v3.0.
-**Canon version:** 3.1.0. Repos pin a canon version in `specline.yml` at
+**Canon version:** 3.1.2. Repos pin a canon version in `specline.yml` at
 repo root; this contract changes first, repo conventions follow.
 
 > **v3.1 — two normative parts, and one opt-in part.** *Part 1 — Writing a
@@ -798,7 +798,9 @@ integrity, blocks; **(A)** = advisory, warns only.
 - **(I)** A `relations.md` that does not parse (`RELATION-UNPARSEABLE`) — a
   malformed *known* file is integrity, the same class as unparseable frontmatter.
 - **(I)** Every relative path link under `docs/**` resolves (`LINK-DANGLING`);
-  repo-local relation edges resolve (`RELATION-DANGLING`).
+  repo-local relation edges resolve (`RELATION-DANGLING`). An archived record's
+  links are checked as it enters `archive/` and never after: it is read-only and
+  cites the repo as it stood, so a target that later moved is not a defect.
 - **(I)** No `status.md` in `knowledge/` (`KNOWLEDGE-HAS-STATUS`); `archive/` is
   read-only (`ARCHIVE-EDITED`).
 - `open-questions.md` entries parse (each a `##` heading carrying `decider:` /

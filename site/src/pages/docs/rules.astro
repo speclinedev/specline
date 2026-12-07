@@ -23,7 +23,7 @@ const part2 = [
   ["SLUG-DUPLICATE", "error", "repo", "an active spec's slug collides with knowledge/ or archive/; the graduated knowledge + archive pair is legal."],
   ["RELATION-DANGLING", "error", "repo", "a relations.md edge points to a slug that exists nowhere in specs/, knowledge/, or archive/."],
   ["RELATION-UNPARSEABLE", "error", "repo", "relations.md in a spec or knowledge folder has invalid YAML or field shapes."],
-  ["LINK-DANGLING", "error", "repo", "a relative link under docs/ doesn't resolve."],
+  ["LINK-DANGLING", "error", "repo", "a relative link under docs/ doesn't resolve. An archived spec's links are checked as it enters archive/, not after — it is read-only, so a target that later moved has no fix."],
   ["KNOWLEDGE-HAS-STATUS", "error", "repo", "knowledge/ contains a lifecycle artifact (status.md, open-questions.md)."],
   ["ARCHIVE-EDITED", "error", "repo", "an archived spec is modified (adding one is graduation, allowed) — the audit trail is immutable."],
   ["STRUCT-MISSING-RELATIONS", "warning", "spec", "a specs/ folder has no relations.md — an auxiliary file."],
