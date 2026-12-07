@@ -137,7 +137,9 @@ Observable, numbered, each verifiable from outside the process.
      (`RELATION-CROSS-REPO`); edges to `killed` slugs warn (`RELATION-KILLED`);
      a `relations.md` that does not parse is an integrity error
      (`RELATION-UNPARSEABLE`).
-   - Every relative link under `docs/**` resolves (`LINK-DANGLING`).
+   - Every relative link under `docs/**` resolves (`LINK-DANGLING`); a record
+     under `archive/<slug>/` is checked only when it is in `changed` — as it
+     enters the archive — because it is read-only afterwards.
    - `knowledge/**` contains no `status.md` or `open-questions.md`
      (`KNOWLEDGE-HAS-STATUS`); `archive/**` is read-only — any edit after the
      archiving commit errors (`ARCHIVE-EDITED`).
