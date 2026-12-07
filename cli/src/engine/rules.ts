@@ -733,9 +733,17 @@ const relationEdges: Rule = ({ repo }) => {
   return out;
 };
 
-const danglingLinks: Rule = ({ repo }) => {
+// An archived record (archive/<slug>/...) — read-only once it lands. The generated
+// archive/README.md is not one.
+const archivedSpec = /^docs\/archive\/[^/]+\//;
+
+const danglingLinks: Rule = ({ repo, changed }) => {
   const out: RawFinding[] = [];
   for (const md of repo.mdFiles) {
+    // An archived record is checked when it enters archive/ and never after: it cites
+    // the repo as it stood, and since it is read-only (ARCHIVE-EDITED) a target that
+    // later moved — code refactored, a cited spec graduated — has no legal fix.
+    if (archivedSpec.test(md.rel) && !changed.has(md.rel)) continue;
     for (const lk of links(md.content)) {
       const target = lk.target.split("#")[0]!.trim();
       if (target === "") continue;
@@ -770,7 +778,6 @@ const archiveEdited: Rule = ({ modified }) => {
   // Only a *modification* of an archived spec is a violation — adding one is
   // graduation, which is allowed. So this reads `modified`, not `changed`. And only
   // archived specs (archive/<slug>/...) count; the generated archive/README.md does not.
-  const archivedSpec = /^docs\/archive\/[^/]+\//;
   for (const path of [...modified].sort()) {
     if (archivedSpec.test(path)) {
       out.push({ rule_id: "ARCHIVE-EDITED", file: path, line: null, specDir: null, location: "archive",
