@@ -11,7 +11,7 @@ wins.
 | `v2.5-amendment.md` | Superseded — folded into the canon (`specline-2.7.md`). |
 | `v2.8-amendment.md` | Superseded — folded into the canon (`specline-2.8.md`). |
 | `v3.0-amendment.md` | Superseded — folded into the canon (`specline-3.0.md`). |
-| `v3.2-amendment.md` | Proposed — surfaces: per-surface intent records. |
+| `v3.2-amendment.md` | Proposed — interface definitions (per feature and per product) and the checks they produce. |
 
 **What's not here:** the evidence that motivated an amendment (`docs/research/`),
 or the canon itself (root `specline-3.0.md`).
