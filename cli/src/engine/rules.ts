@@ -6,7 +6,7 @@
 
 import { dirname, join, resolve } from "node:path";
 import { existsSync } from "node:fs";
-import { parseFlatYaml, headings, links } from "./parse.ts";
+import { parseFlatYaml, parseInterface, hasInterfaceValue, headings, links } from "./parse.ts";
 import type { Repo, RawFinding, RuleMeta, SpecFolder } from "./model.ts";
 import { CANON } from "../version.ts";
 
@@ -35,6 +35,8 @@ export const REGISTRY: RuleMeta[] = [
   { rule_id: "GOAL-MISSING", severity: "warning", scope: "spec", part: 1 },
   { rule_id: "PARENT-HAS-MECHANICS", severity: "warning", scope: "spec", part: 1 },
   { rule_id: "PARENT-NO-SCOPES", severity: "warning", scope: "spec", part: 1 },
+  // canon 3.2: runs only where an interface.md exists.
+  { rule_id: "INTERFACE-INCOMPLETE", severity: "warning", scope: "spec", part: 1 },
   // ── Part 2 — the record ─────────────────────────────────────────────────────
   { rule_id: "SLUG-DUPLICATE", severity: "error", scope: "repo", part: 2 },
   { rule_id: "RELATION-DANGLING", severity: "error", scope: "repo", part: 2 },
@@ -261,6 +263,80 @@ const enumValues: Rule = ({ repo }) => {
             ? `status is missing — archive/ requires one of ${ARCHIVE_ALLOWED_STATUS.join("|")}`
             : `status "${v}" is not one of ${ARCHIVE_ALLOWED_STATUS.join("|")}`,
           fix_hint: `set status to one of: ${ARCHIVE_ALLOWED_STATUS.join(", ")}` });
+      }
+    }
+  }
+  return out;
+};
+
+// canon 3.2: interface.md's importance is one of four values. Checked in specs/ and
+// knowledge/ — a draft is incomplete by design. A *missing* importance is not this
+// rule's: that is INTERFACE-INCOMPLETE.
+const INTERFACE_IMPORTANCE = ["primary", "frequent", "occasional", "rare"];
+
+const interfaceImportance: Rule = ({ repo }) => {
+  const out: RawFinding[] = [];
+  for (const f of [...repo.specs, ...repo.knowledge]) {
+    if (f.interfaceContent === null) continue;
+    for (const s of parseInterface(f.interfaceContent)) {
+      for (const feat of s.features) {
+        const v = feat.parts[1];
+        if (v === undefined || v === "" || INTERFACE_IMPORTANCE.includes(v)) continue;
+        out.push({ rule_id: "ENUM-INVALID", file: `${f.rel}/interface.md`, line: feat.line, specDir: f.dirName, location: f.kind,
+          message: `importance "${v}" of feature "${feat.parts[0]}" on surface "${s.id}" is not one of ${INTERFACE_IMPORTANCE.join("|")}`,
+          fix_hint: `set the importance to one of: ${INTERFACE_IMPORTANCE.join(", ")}` });
+      }
+    }
+  }
+  return out;
+};
+
+// canon 3.2: a surface is *new* unless some knowledge/*/interface.md has a block
+// with its id; blocks for existing surfaces carry only what the spec changes.
+const interfaceIncomplete: Rule = ({ repo }) => {
+  const out: RawFinding[] = [];
+  const existing = new Set<string>();
+  for (const k of repo.knowledge) {
+    if (k.interfaceContent !== null) for (const s of parseInterface(k.interfaceContent)) existing.add(s.id);
+  }
+  for (const f of repo.specs) {
+    if (f.interfaceContent === null) continue;
+    const file = `${f.rel}/interface.md`;
+    const add = (line: number, message: string, fix_hint: string): void => {
+      out.push({ rule_id: "INTERFACE-INCOMPLETE", file, line, specDir: f.dirName, location: f.kind, message, fix_hint });
+    };
+    for (const s of parseInterface(f.interfaceContent)) {
+      if (!existing.has(s.id)) {
+        for (const key of ["who", "came_for", "features"]) {
+          if (!hasInterfaceValue(s.fields[key])) {
+            add(s.line, `new surface "${s.id}" lacks \`${key}\``,
+              "a new surface needs who it is for, what they came for, and its features; ask the decider rather than guess, and mark a guess [assumption]");
+          }
+        }
+      }
+      const seen = new Set<string>();
+      for (const feat of s.features) {
+        const [id = "", importance = "", when = ""] = feat.parts;
+        if (feat.parts.length < 3 || feat.parts.some((p) => p === "")) {
+          const missing = id === "" ? "its id" : importance === "" ? "its importance" : "its `when`";
+          add(feat.line, `feature "${id}" on surface "${s.id}" lacks ${missing} — a feature line is \`id | importance | when\``,
+            "write each feature as `id | importance | when`, importance one of primary, frequent, occasional, rare");
+        }
+        if (id !== "") {
+          if (seen.has(id)) {
+            add(feat.line, `feature id "${id}" appears twice on surface "${s.id}"`,
+              "a feature id is the handle a check finds the element by; give each feature one line");
+          }
+          seen.add(id);
+        }
+      }
+      for (const wf of s.workflows) {
+        for (const key of ["trigger", "steps", "done_when"]) {
+          if (!hasInterfaceValue(wf.fields[key])) {
+            add(wf.line, `workflow "${wf.name}" on surface "${s.id}" lacks \`${key}\``,
+              "a workflow needs a trigger, its steps in order from the person's side, and a done_when");
+          }
+        }
       }
     }
   }
@@ -849,6 +925,8 @@ export const RULES: Rule[] = [
   frontmatterWellFormed,
   statusSchema,
   enumValues,
+  interfaceImportance,
+  interfaceIncomplete,
   loopBudgetValid,
   unknownFrontmatterKeys,
   unknownSections,

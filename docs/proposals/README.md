@@ -14,4 +14,4 @@ wins.
 | `v3.2-amendment.md` | Proposed — interface definitions (per feature and per product) and the checks they produce. |
 
 **What's not here:** the evidence that motivated an amendment (`docs/research/`),
-or the canon itself (root `specline-3.0.md`).
+or the canon itself (root `specline-3.2.md`).

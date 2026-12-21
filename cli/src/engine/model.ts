@@ -114,6 +114,8 @@ export interface SpecFolder {
   statusContent: string | null;
   relationsContent: string | null;
   openQuestionsContent: string | null;
+  /** canon 3.2: the optional interface definition; null when the folder has none. */
+  interfaceContent: string | null;
 }
 
 export interface MdFile {
@@ -217,6 +219,7 @@ function loadFolder(kind: SpecKind, abs: string, root: string): SpecFolder {
     statusContent: read("status.md"),
     relationsContent: read("relations.md"),
     openQuestionsContent: read("open-questions.md"),
+    interfaceContent: read("interface.md"),
   };
 }
 

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Canon** | Specline `3.1` (governing contract: `specline-3.1.md` in repo `speclinedev/specline`) |
+| **Canon** | Specline `3.2` (governing contract: `specline-3.2.md` in repo `speclinedev/specline`) |
 | **Decider** | `jonathan` (non-delegable) |
 | **Deputy** | none yet — staleness/open-question deadlines park to stated defaults until one is named |
 | **`specline` distribution** | See `doctor/open-questions.md`. A canon-MAJOR.MINOR-pinned package (`specline` CLI, `@vMAJOR.MINOR` on the GitHub Action) plus standalone compiled binaries built from the same source. |
