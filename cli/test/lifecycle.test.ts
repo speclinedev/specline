@@ -23,7 +23,7 @@ test("every rule belongs to exactly one part, and the census matches the canon",
     assert.ok(!("tier" in r), `${r.rule_id} still carries a tier`);
     assert.ok(!("downgradable" in r), `${r.rule_id} still carries downgradable`);
   }
-  assert.deepEqual(census, { 1: 9, 2: 12, 3: 12 });
+  assert.deepEqual(census, { 1: 10, 2: 12, 3: 12 });
   assert.equal(new Set(REGISTRY.map((r) => r.rule_id)).size, REGISTRY.length, "no duplicate rule_id");
   // Part 3 is advisory in full: nothing experimental may block a merge.
   for (const r of REGISTRY.filter((x) => x.part === 3)) assert.equal(r.severity, "warning", r.rule_id);

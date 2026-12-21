@@ -1,9 +1,16 @@
-# Specline — Canon v3.1
+# Specline — Canon v3.2
 
-**Status:** CURRENT — supersedes Canon v3.0.
-**Canon version:** 3.1.2. Repos pin a canon version in `specline.yml` at
+**Status:** CURRENT — supersedes Canon v3.1.
+**Canon version:** 3.2.0. Repos pin a canon version in `specline.yml` at
 repo root; this contract changes first, repo conventions follow.
 
+> **v3.2 — the interface is defined, so it can be checked.** A spec that puts
+> something in front of a person carries an `interface.md`: each screen, who it is for, its features with their
+> importance, its workflows and states. The repo says once, in
+> `docs/conventions/placement.md`, where things of each importance go. Each
+> definition produces a check on the design and on the build. A spec with no
+> `interface.md` is exactly a v3.1 spec.
+>
 > **v3.1 — two normative parts, and one opt-in part.** *Part 1 — Writing a
 > spec* is the contract a person writes and judges in one sitting. *Part 2 —
 > Keeping the record* is the folder system, and the part the validator blocks on.
@@ -209,6 +216,36 @@ findings, so this is a MINOR under the versioning policy above. (Shaping record:
 
 ---
 
+## Changes from v3.1
+
+v3.2 gives the interface a definition, and so a check. Until now a spec said
+what the system does and nothing about what a person sees, so an agent that
+designed and built from it had no way to tell whether a control was the right
+size, in the right place or in the right order. The file is optional the way
+`api.md` is: a spec with no `interface.md` is exactly a v3.1 spec and produces
+the same findings, so this is a MINOR. (Shaping record, trials and the
+measured proof: `docs/proposals/v3.2-amendment.md`.)
+
+32. **`interface.md` — the feature's interface definition.** An optional file in
+    the spec folder: one block per screen, with who it is for, what they came
+    for, its features (each with an **importance** and **when** it is needed),
+    its workflows and its states. It never says where anything goes.
+33. **`docs/conventions/placement.md` — the product's rules.** One file per repo:
+    where things of each importance go on each platform, and what every screen
+    has in common. It names no feature.
+34. **Each definition produces a check**, run on the design and again on the
+    build by a checker that neither designed nor built it. Specline defines the
+    checks; the validator does not run them.
+35. **Graduation keeps the definition.** `interface.md` moves into the feature's
+    knowledge folder, so the next feature that touches a screen is designed and
+    checked against everything already declared for it.
+36. ***One sitting* governs `spec.md`.** The files beside it run as long as the
+    build needs; guesses in them are marked.
+37. **Two checks in the validator.** An importance outside its four values is
+    `ENUM-INVALID`; an incomplete block is advisory (`INTERFACE-INCOMPLETE`).
+
+---
+
 # Part 1 — Writing a spec
 
 ## What this is
@@ -268,6 +305,14 @@ which it fails. A claim without a failure mode is marketing.
   (with its acceptance results) and a knowledge doc, traceable spec → decider →
   implementation PR → graduation. Fails when: archive integrity breaks — a
   Specline error.
+- **Interfaces an agent can tell are right** *(new in v3.2)*.
+  Mechanism: importance is declared per feature (`interface.md`); placement is
+  decided once per product (`placement.md`); a checker that did not draw the
+  screen measures it against both. Fails when: importance is the planner's guess
+  and nobody answers; every feature is declared `primary` or `frequent`, so the
+  levels mean nothing; a placement rule is loose enough that a designer and a
+  script read it differently; the build does not expose feature ids; or the
+  checker is the designer.
 
 What it does not claim: that structure substitutes for product judgment. The
 system concentrates judgment at two gates and automates everything between.
@@ -285,7 +330,10 @@ can read and judge the *contract* in a single review sitting. Human attention is
 the **appetite** unit — appetite governs the spec's reviewability, **not the
 build's size**. A large atomic build with a tight, one-sitting spec is eligible.
 If you cannot review the spec in one pass, split it or decompose it
-(parent-map); slugs are cheap. *(Judgment-only.)*
+(parent-map); slugs are cheap. The rule governs `spec.md`, the contract the
+decider approves. The files beside it (`interface.md`, `api.md`,
+`implementation.md`) run as long as the build needs, and a guess in them is
+marked `[assumption]` so the decider can read only those. *(Judgment-only.)*
 
 **Falsifiable or draft.** Every acceptance check must be **settleable the same
 way twice**; "Improve the dashboard" names nothing anyone can settle. An item only a person can settle is
@@ -318,6 +366,8 @@ docs/specs/slug/
 ├── open-questions.md      # REQUIRED while unresolved decisions exist.
 ├── discovery.md          # OPTIONAL. Customer evidence, research, rationale.
 ├── api.md                # OPTIONAL. Feature-specific API contract.
+├── interface.md          # OPTIONAL. The interface definition: one block per
+│                         #   screen this spec builds or changes. Graduates. (See below.)
 └── implementation.md     # OPTIONAL. The build-scratch: the "how" kept out of spec.md —
                           #   implementation proposals, mechanics, and suggested UI approach.
                           #   Advisory; does not graduate. (Adopts an engineering design-doc format.)
@@ -326,7 +376,9 @@ docs/specs/slug/
 A repo's **design system / UI standards** are not a spec file — they are a
 repo-level convention (alongside `architecture.md`, or under `conventions/`),
 descriptive and ungated, the same shape as `architecture.md`. A spec proposes
-*how* in `implementation.md`; it never carries the repo's design system.
+*how* in `implementation.md`; it never carries the repo's design system. What a
+spec *does* carry about its interface is `interface.md`: who each screen is for
+and how important each feature on it is, never how it looks.
 
 ### Frontmatter (in `spec.md`)
 
@@ -396,6 +448,100 @@ Write intent and rules richly; write mechanics sparsely (*Intent over
 description*): once code exists it is the source of truth for mechanics, and the
 spec's job is everything code can't say.
 
+### `interface.md` — the interface definition *(new in v3.2)*
+
+A spec defines behaviour, and its acceptance checks prove it. `interface.md`
+does the same for what a person sees: it defines, and each definition is
+checked. Write one when the spec builds or changes anything a person sees; a
+spec with no interface has none.
+
+It says **who** each screen is for and **how important** each feature on it is.
+It never says where anything goes: importance is a fact about use, which the
+decider knows or the planner asks for; placement is a consequence, decided once
+for the product in `docs/conventions/placement.md` (see Part 2). A surface is
+any place a person acts on or reads the product — an app screen, a web page, a
+client-facing page, an email, a text message, a PDF.
+
+One `##` block per surface; the heading is the surface's id, lowercase-kebab.
+Under it, `key: value` lines, one line per value; then one `###` per workflow
+with its own lines — the form `open-questions.md` uses.
+
+```markdown
+## packing
+platforms: phone
+who: a runner packing orders indoors, gloves on, phone strapped to an arm
+came_for: what goes in the next order
+how_often: every two or three minutes for three hours
+features:
+- mark-packed | primary | pack an order, step 3
+- order-number | frequent | always
+- food-notes | frequent | always
+- hand-back | occasional | pack an order, when it cannot be finished
+- help | rare | always
+states:
+- an order to pack
+- nothing waiting
+- no connection
+
+### pack an order
+trigger: the runner is free and an order is waiting
+steps:
+- reads the order number and the food notes
+- packs the boxes
+- marks the order packed
+done_when: the order shows as packed and the next one is offered
+how_often: every two or three minutes
+```
+
+**Surface keys.** `platforms` — where it is built. `who` — the person it is
+mainly for, in their situation. `came_for` — what they opened it to find out or
+do. `how_often` — how often they are here. `features` — a list, each line
+`id | importance | when`. `states` — a list: the default first, then the empty,
+loading and failed states. `must` — optional list: the decider's own
+requirements for this screen.
+
+**Importance** is one of four values:
+
+| Value | Meaning |
+|---|---|
+| `primary` | what the person came to this screen, in this state, to do. One per state. |
+| `frequent` | needed on most visits. |
+| `occasional` | needed on some visits. |
+| `rare` | needed seldom. It must exist and must not compete. |
+
+**When** is `always`, or the workflow and step, or the state, in which the
+feature is needed.
+
+**Workflow keys.** `trigger`, `steps` (a list, in order, from the person's
+side), `done_when`, `how_often`; and `who` or `platforms` only where they differ
+from the surface's.
+
+Four rules:
+
+- **A feature's id is a handle.** The build exposes it (a test id or an
+  accessibility identifier), so a check can find the element.
+- **List order is the order of importance** within each level.
+- **A guess is marked `[assumption]`.** A planner that does not know who a
+  screen is for, or how often a feature is needed, asks the decider. Those
+  answers are what the definition is worth.
+- **A block for a surface that already exists carries only what this spec
+  changes.** A surface exists when a shipped feature's
+  `knowledge/<slug>/interface.md` has a block with that id.
+
+**The checks it produces.** A spec with an `interface.md` carries these in its
+Acceptance checks. Each is settled against the design and again against the
+build, by a checker that neither designed nor built it:
+
+```markdown
+## Acceptance checks
+- Coverage: every surface, feature and state in interface.md exists, on each platform it lists.
+- Walkthrough: every workflow in interface.md can be completed from trigger to done_when.
+- Placement: every feature meets the placement.md rule for its importance, in the declared order.
+- Consistency and access: every screen meets the `every screen` and `everywhere` rules.
+```
+
+Taste and clarity are not on that list; they stay under `### human`.
+
 ### Decomposition — the parent-map
 
 When a feature is too big for one scope, it decomposes into buildable **scopes**
@@ -437,7 +583,8 @@ nested trees.
 docs/
 ├── architecture.md       # System shape, core areas, agent guidance. Read first.
 ├── conventions/          # Doc + code standards, templates, graduation prompt,
-│   └── templates/        #   deciders + canon pin + model map
+│   ├── placement.md      #   deciders + canon pin + model map; placement.md
+│   └── templates/        #   says where things of each importance go on a screen
 ├── decisions/            # Repo-local ADRs. slug.md. Append-only once accepted.
 ├── strategy/             # Vision, roadmap snapshots, launch contracts. Dated; archived, not deleted.
 ├── technical/            # Cross-cutting implementation patterns. Only when non-obvious.
@@ -454,8 +601,9 @@ docs/
 └── relations-index.yml   # GENERATED by Specline --fix. Reverse edges. Never hand-edited.
 ```
 
-The word "features" is retired (it meant four different things across four
-repos); a bug is a spec with `type: bug`, and a decomposition parent is a spec
+The word "features" is retired as a name for a spec or its folder (it meant four
+different things across four repos); inside `interface.md` a *feature* is one
+thing a screen offers, and nothing else. A bug is a spec with `type: bug`, and a decomposition parent is a spec
 with `type: parent` (see Decomposition).
 
 **Self-documenting folders.** Each recommended directory carries a `README.md` at
@@ -595,16 +743,63 @@ choice with an override window, and agents keep moving. Specline *warns* on
 entries past deadline or missing a default or decider — advice the decider weighs
 before merging, never a block.
 
+## `placement.md` *(new in v3.2)*
+
+`docs/conventions/placement.md` is the product's half of the interface
+definition: where things of each importance go, and what every screen has in
+common. It is written once — the agent proposes it from the platform's
+guidelines, the decider approves it — and changes rarely. It names no feature;
+`interface.md` names no position. Between them a designer knows what to draw and
+a checker knows what to measure, and screens come out as one product instead of
+separate pages.
+
+One `##` block per platform, plus `every screen` and `everywhere`. One line per
+importance: `key: clause; clause`. A clause written as a comparison is one a
+script can measure; any other clause is for the designer and for a checking
+agent.
+
+```markdown
+## every screen
+header: at the top; the same height on every screen; holds the title and rare features only
+
+## phone
+viewport: 390 x 844
+thumb_zone: bottom 40%
+primary: one per state; in thumb_zone; width >= 90%; height >= 64; labelled with words
+frequent: visible without scrolling; in declared order; value text >= 20
+occasional: visible or one tap away; labelled with words; smaller than primary; gap from primary >= 24
+rare: in header; icon only; has an accessible name
+
+## everywhere
+target: >= 44 x 44
+contrast: >= 4.5
+same_feature: presented the same way on every screen it appears on
+standards: the platform's interface guidelines; WCAG 2.2 AA
+```
+
+The numbers are the product's to set; what matters is that they are numbers. A
+rule loose enough for a designer and a script to read differently produces both
+false alarms and worse screens, and a rule is applied everywhere, including
+where it is the wrong call — so keep them few and revise them when a check
+disagrees with the decider's eye.
+
+`placement.md` is a repo convention, descriptive and ungated like
+`architecture.md`: the validator does not read it. Specline defines the checks
+it produces (see *`interface.md`* in Part 1); a script or an agent runs them
+against a drawing or a running build.
+
 ## Selective loading
 
 The file split exists for context economy and signal quality, not tidiness:
 
 | Task | Load |
 |---|---|
-| Build | `spec.md`, `relations.md`, `open-questions.md`; related docs per edge whys |
+| Build | `spec.md`, `relations.md`, `open-questions.md`; related docs per edge whys; where the spec has one, `interface.md`, `placement.md` and the shipped blocks for the same surfaces |
 | Product thinking / reshape | `discovery.md`, `open-questions.md`, spec Intent + Non-goals |
 | **Review / verify** | **Acceptance checks, Non-goals, Business rules, Assumptions, and reverse edges from `relations-index.yml`** |
 | Resume / triage | frontmatter, and `status.md` where one exists |
+| Design | `interface.md`; `placement.md`; every shipped block for the surfaces it names (`knowledge/*/interface.md`); spec Intent + Goal + Non-goals |
+| Interface check | `interface.md`; `placement.md`; the shipped blocks for the same surfaces; the drawing or the build |
 
 Context construction order for build work: conventions → `architecture.md` and
 named cross-cutting docs → the spec folder per the table → related
@@ -625,6 +820,10 @@ specs/knowledge (`overview.md` first, deeper only if the edge's why warrants it)
 | Graduation editing pass | Agent, triggered by PR |
 | Structure validation | `Specline`, in CI |
 | Meaning validation (tense, scope, sizing, prescribed mechanics) | Human |
+| Writing `interface.md` | Agent (planner); the decider answers who, how often and how important |
+| Writing `placement.md` | Agent proposes; the decider approves once |
+| Designing the interface | A designer — a person or an agent |
+| Checking the design and the build against both files | A checker that neither designed nor built it |
 
 Each repo's conventions name the deciders and one **deputy**. If a spec goes stale
 or an open-question deadline passes while the decider is unavailable, the deputy
@@ -683,7 +882,11 @@ at `docs/conventions/graduation.md` and:
 4. Folds in ADRs accepted during the build that changed behavior.
 5. Carries forward edges into the knowledge folder's `relations.md`; runs
    `Specline --fix` to regenerate `relations-index.yml`.
-6. Deletes the spec folder (the contract now lives in `archive/`).
+6. Where the spec has an `interface.md`, moves it into the knowledge folder,
+   corrected to what shipped *(new in v3.2)*. This is what gives
+   the next designer and checker the whole screen: every shipped block for a
+   surface is found by its id across `knowledge/*/interface.md`.
+7. Deletes the spec folder (the contract now lives in `archive/`).
 
 When a `status.md` exists, its `## Corrections` records are carried forward too —
 see *Corrections and promotion* in Part 3.
@@ -781,6 +984,14 @@ integrity, blocks; **(A)** = advisory, warns only.
   `type: parent` listing no child scopes → warn (`PARENT-NO-SCOPES`).
 - Unknown frontmatter key or body section → warn and preserve
   (`UNKNOWN-FRONTMATTER-KEY`, `UNKNOWN-SECTION`). **(A)**
+- *(new in v3.2 — runs only where an `interface.md` exists.)*
+  **(I)** A feature's importance is one of `primary | frequent | occasional |
+  rare` (`ENUM-INVALID`). **(A)** A block for a new surface lacks `who`,
+  `came_for` or `features`; a feature line lacks its importance or its `when`; a
+  feature id appears twice in one block; or a workflow lacks `trigger`, `steps`
+  or `done_when` (`INTERFACE-INCOMPLETE`). The checks an `interface.md`
+  *produces* — coverage, walkthrough, placement, consistency — need a drawing or
+  a build and are not Specline's to run.
 
 **Part 2 — the record.**
 

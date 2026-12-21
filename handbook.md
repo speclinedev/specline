@@ -1,6 +1,6 @@
 # Specline, explained
 
-> The readable companion to the canon (`specline-3.1.md`). The canon is the
+> The readable companion to the canon (`specline-3.2.md`). The canon is the
 > precise, enforceable text. This is the version you read to *understand* it.
 > If the two ever disagree, the canon wins — tell us, that's a bug here.
 

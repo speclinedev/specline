@@ -235,7 +235,7 @@ Observable, numbered, each verifiable from outside the process.
   codes, human/JSON rendering.
 - `cli/fixtures/0012-clean/` — the worked example, vendored as the frozen
   fixture seed for the valid-fixture corpus.
-- Specline canon `specline-3.1.md` § *Enforcement: the checks* — the
+- Specline canon `specline-3.2.md` § *Enforcement: the checks* — the
   authoritative rule list this spec implements; any divergence is a bug in
   this spec, not in the canon.
 

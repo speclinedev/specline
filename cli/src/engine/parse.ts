@@ -256,3 +256,91 @@ export function headings(md: string): Heading[] {
 export function links(md: string): MdLink[] {
   return scan(md).links;
 }
+
+// ── interface.md (canon 3.2) ────────────────────────────────────────────────────
+// One `## <surface-id>` block per surface; under it `key: value` lines and list keys
+// (`- item` lines), then `### <workflow>` sub-blocks of the same shape. The `features`
+// items are pipe-separated, so this does not go through parseFlatYaml.
+
+export interface InterfaceField {
+  /** the inline value, trimmed; "" when the key opens a list or is empty. */
+  value: string;
+  /** the `- item` lines under the key, trimmed, with their 1-based line. */
+  items: { text: string; line: number }[];
+  line: number;
+}
+
+export interface InterfaceFeature {
+  line: number;
+  /** the pipe-separated parts, whitespace-trimmed: id, importance, when. */
+  parts: string[];
+}
+
+export interface InterfaceWorkflow {
+  name: string;
+  line: number;
+  fields: Record<string, InterfaceField>;
+}
+
+export interface InterfaceSurface {
+  id: string;
+  line: number;
+  fields: Record<string, InterfaceField>;
+  features: InterfaceFeature[];
+  workflows: InterfaceWorkflow[];
+}
+
+/** A key is present when it carries an inline value or at least one list item. */
+export function hasInterfaceValue(field: InterfaceField | undefined): boolean {
+  return field !== undefined && (field.value !== "" || field.items.length > 0);
+}
+
+export function parseInterface(md: string): InterfaceSurface[] {
+  const surfaces: InterfaceSurface[] = [];
+  let surface: InterfaceSurface | null = null;
+  let fields: Record<string, InterfaceField> | null = null;
+  let list: InterfaceField | null = null;
+  let fenced = false;
+  md.split(/\r?\n/).forEach((raw, i) => {
+    const line = i + 1;
+    if (/^\s*(```|~~~)/.test(raw)) { fenced = !fenced; return; }
+    if (fenced) return;
+    const surfaceHead = raw.match(/^##\s+(.+?)\s*#*\s*$/);
+    const workflowHead = raw.match(/^###\s+(.+?)\s*#*\s*$/);
+    if (surfaceHead && !raw.startsWith("###")) {
+      surface = { id: surfaceHead[1]!, line, fields: {}, features: [], workflows: [] };
+      surfaces.push(surface);
+      fields = surface.fields;
+      list = null;
+      return;
+    }
+    if (workflowHead && surface) {
+      const wf: InterfaceWorkflow = { name: workflowHead[1]!, line, fields: {} };
+      surface.workflows.push(wf);
+      fields = wf.fields;
+      list = null;
+      return;
+    }
+    if (!surface || !fields) return;
+    const item = raw.match(/^\s*-\s+(.*?)\s*$/);
+    if (item && list) {
+      list.items.push({ text: item[1]!, line });
+      return;
+    }
+    const kv = raw.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*$/);
+    if (kv) {
+      const field: InterfaceField = { value: kv[2]!, items: [], line };
+      fields[kv[1]!] = field;
+      list = field.value === "" ? field : null;
+      return;
+    }
+    if (raw.trim() !== "") list = null;
+  });
+  for (const s of surfaces) {
+    s.features = (s.fields["features"]?.items ?? []).map((it) => ({
+      line: it.line,
+      parts: it.text.split("|").map((p) => p.trim()),
+    }));
+  }
+  return surfaces;
+}

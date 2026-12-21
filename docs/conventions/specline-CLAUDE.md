@@ -41,6 +41,7 @@ the spec. Migrating an existing plan? See the steps below.
      spec.md          # the contract (see anatomy below)
      relations.md     # forward edges: depends_on / part_of / supersedes / conflicts_with
      open-questions.md# unresolved decisions (optional)
+     interface.md     # when a person will see or use it: screens, importance, workflows
    ```
    First-time setup also needs `specline.yml` at repo root (the source of truth
    for the canon pin, thresholds, and model map). (There is no id counter — a
@@ -52,6 +53,38 @@ the spec. Migrating an existing plan? See the steps below.
    from `docs/drafts/` to `docs/specs/` is the PO's call, never yours to make
    alone — that move, recorded in git, *is* the approval; there is no
    frontmatter field for it.
+
+## When a person will see or use it: interface.md
+
+A spec says what the system does. If the work puts anything in front of a
+person — a screen, a page, an email, a text message — also write
+`interface.md` beside `spec.md` (copy `docs/conventions/interface-template.md`).
+Without it, whoever designs the screen has a list of capabilities and nothing
+to size or order them by.
+
+One `##` block per screen. In each:
+
+- **who** it is for, in their situation; **came_for**; **how_often**. These are
+  the PO's to answer. Ask. A guess goes in marked `[assumption]`.
+- **features**, one per line as `id | importance | when`. Importance is
+  `primary` (what they came to do; one per state), `frequent`, `occasional` or
+  `rare`. List order is order of importance.
+- **states**: the default, then empty, loading and failed.
+- a `###` block per **workflow**: `trigger`, `steps`, `done_when`, `how_often`.
+
+Say how important a thing is. **Never say where it goes.** Placement is decided
+once for the whole product in `docs/conventions/placement.md`, which is also
+what keeps every screen built the same way. If the repo has no `placement.md`,
+propose one with the PO before any screen is designed.
+
+When you design or build from it, load `interface.md`, `placement.md`, and every
+block already shipped for the same screen (search `docs/knowledge/*/interface.md`
+for its `## <surface>` heading) so you see the whole screen, not just the
+addition. Expose each feature's id in the build (a test id or accessibility
+identifier). The design and the build are then checked against both files by
+someone who did not make them: is everything there, can each workflow be
+completed, is each feature placed and sized as its importance says, is every
+screen consistent and accessible.
 
 ## spec.md anatomy
 
