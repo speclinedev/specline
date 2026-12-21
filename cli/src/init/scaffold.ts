@@ -9,7 +9,7 @@ import { join, dirname } from "node:path";
 import { LineCounter, isMap, isScalar, parseDocument } from "yaml";
 import {
   FOLDER_DOCS, SCAFFOLD_FOLDERS, renderReadme, renderDocsReadme, isGenerated,
-  docArchitecture, architectureMd, githubWorkflow, speclineYml, specTemplate,
+  docArchitecture, architectureMd, githubWorkflow, speclineYml, specTemplate, interfaceTemplate, placementMd,
 } from "./content.ts";
 import { InputError, resolveRepoRoot } from "../engine/model.ts";
 import { parseFrontmatter } from "../engine/parse.ts";
@@ -33,6 +33,8 @@ function planInit(opts: InitOptions): Planned[] {
   plan.push({ rel: "docs/architecture.md", content: architectureMd(), kind: "scaffold" });
   plan.push({ rel: "docs/conventions/doc-architecture.md", content: docArchitecture(opts.decider), kind: "scaffold" });
   plan.push({ rel: "docs/conventions/spec-template.md", content: specTemplate(opts.decider), kind: "scaffold" });
+  plan.push({ rel: "docs/conventions/interface-template.md", content: interfaceTemplate(), kind: "scaffold" });
+  plan.push({ rel: "docs/conventions/placement.md", content: placementMd(), kind: "scaffold" });
   if (opts.githubAction) plan.push({ rel: ".github/workflows/specline.yml", content: githubWorkflow(), kind: "generated" });
   return plan;
 }

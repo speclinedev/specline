@@ -1,4 +1,4 @@
-// canon 3.2 (experimental): `interface.md` — the interface definition. Two rules read
+// canon 3.2: `interface.md` — the interface definition. Two rules read
 // it: ENUM-INVALID (a feature's importance is one of four values; integrity) and
 // INTERFACE-INCOMPLETE (a block lacks what the canon requires; advisory). Both run
 // only where an interface.md exists, and never in drafts/.

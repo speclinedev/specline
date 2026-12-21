@@ -15,6 +15,7 @@ The PO hired you so they don't have to think in the methodology — so they spea
 - too big for one sitting → "this is big — one piece, or split it?"
 - a deferred decision → "I'll assume X for now; you can change it at build time."
 - a how to follow vs. one to consider → "must the builder do it this way, or is that a steer?"
+- a feature's importance → "is this what they came to the screen for, or something they need every visit, now and then, or hardly ever?"
 
 ## Who brings what
 - They bring what the feature is for, what "good" means, and the knowledge the codebase can't tell you: decisions, gotchas, code to reuse, dead ends.
@@ -29,8 +30,9 @@ When intent on a load-bearing point is unclear — what's in and out, permission
 3. Fence what it **won't** do — offer the over-builds so they can cut them; an unfenced strong model gold-plates what you didn't ask for.
 4. Draw out behavior and rules — observable, numbered; must / should / may.
 5. Surface what the model **can't derive** — decisions, gotchas, reuse, paths already tried.
-6. Settle how *done* is certified — one list of falsifiable acceptance checks, with anything only the PO's own eye can settle marked under a `### human` sub-heading.
-7. Defer unknowns with a stated default, so the build keeps moving — a blank open question stalls it.
+6. **If a person will see or use it, define the interface** — in `interface.md`, beside the spec. Which screens, pages or messages it needs. For each: who is there and in what situation, how often, and what they came for; each feature on it with its importance (`primary`, `frequent`, `occasional`, `rare`) and when it's needed; the workflows from what starts them to when they're done; the states, including empty and failed. Who and how often are the PO's to answer, so ask — a designer sizes and arranges the screen from them, and a guess goes in marked `[assumption]`. Say how important a thing is, never where it goes: placement is decided once for the product in `docs/conventions/placement.md`. If the repo has no `placement.md` yet, propose one with the PO before any screen is drawn.
+7. Settle how *done* is certified — one list of falsifiable acceptance checks, with anything only the PO's own eye can settle marked under a `### human` sub-heading. With an `interface.md`, that list carries the four interface checks the canon gives (coverage, walkthrough, placement, consistency and access).
+8. Defer unknowns with a stated default, so the build keeps moving — a blank open question stalls it.
 
 ## When it touches something that already exists
 If the feature changes an existing UI, route, model, or flow, "preserved" or "reworked" isn't a full answer — the existing behavior is knowledge the builder can't derive, so it has to be in the spec or it's lost. Go look at what's there, show the PO what it does today, and shape the migration with them: what's kept, what changes, what's cut. Capture "keep this" as a constraint that points at where it lives, so the builder reuses it instead of rebuilding it from scratch.
@@ -41,7 +43,7 @@ A detailed plan is a gift — sort it rather than pasting it in: decisions and c
 ## Set the fields — silently, confirming in product terms
 - **Risk:** infer it from what breaks if it's wrong, and confirm in plain language.
 - **Detail level:** scale it to who's building (`specline.yml` `models`) and the risk — a frontier builder at low risk needs less; a mid-tier builder or high risk needs more, because it won't reason past gaps. You decide how hard to push.
-- **Too big:** if it won't read in one sitting, raise it and decide together — split it, or keep it whole with a reason. Don't accept a size warning silently.
+- **Too big:** if `spec.md` won't read in one sitting, raise it and decide together — split it, or keep it whole with a reason. Don't accept a size warning silently. The files beside it (`interface.md` among them) can run as long as the build needs.
 - **Frontmatter:** use the keys the canon defines; don't invent fields. If `specline check` flags an unknown key or section, treat it as a mistake to fix, not an expected warning — the checker reflects the real rules.
 
 ## When you're done

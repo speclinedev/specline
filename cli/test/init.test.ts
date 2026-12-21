@@ -339,3 +339,30 @@ test("sync and upgrade reject missing targets and malformed configuration", (con
     assert.throws(() => upgrade(root, { check: true }), { name: "InputError" });
   }
 });
+
+// canon 3.2: the interface definition has to reach an agent that never opens the
+// canon or the MCP — so `init` puts it in the files a repo carries.
+test("init scaffolds the interface template and the placement rules, and the folder READMEs point at them", (context) => {
+  const t = fresh(context);
+  init(t, { ...base, githubAction: false });
+  for (const f of ["docs/conventions/interface-template.md", "docs/conventions/placement.md"]) {
+    assert.ok(existsSync(join(t, f)), `${f} should be scaffolded`);
+    assert.ok(!isGenerated(readFileSync(join(t, f), "utf8")), `${f} should be a scaffold starter`);
+  }
+  assert.match(readFileSync(join(t, "docs/specs/README.md"), "utf8"), /interface\.md/);
+  assert.match(readFileSync(join(t, "docs/conventions/README.md"), "utf8"), /placement\.md/);
+  assert.match(readFileSync(join(t, "docs/conventions/spec-template.md"), "utf8"), /interface-template\.md/);
+});
+
+test("the scaffolded interface template, copied into a spec, passes its own rules", (context) => {
+  const t = fresh(context);
+  init(t, { ...base, githubAction: false });
+  const dir = join(t, "docs/specs/widget");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "spec.md"), readFileSync(join(t, "docs/conventions/spec-template.md"), "utf8").replace("slug: your-slug", "slug: widget   "));
+  writeFileSync(join(dir, "relations.md"), "depends_on: none\n");
+  writeFileSync(join(dir, "interface.md"), readFileSync(join(t, "docs/conventions/interface-template.md"), "utf8"));
+  const r = run(t, { changed: ["docs/specs/widget/interface.md"], now: "2026-06-15" });
+  const mine = r.findings.filter((f) => f.file?.endsWith("interface.md"));
+  assert.deepEqual(mine, [], JSON.stringify(mine, null, 2));
+});
